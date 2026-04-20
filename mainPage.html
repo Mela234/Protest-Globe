@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VOICES — Protest Atlas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.131/build/three.module.js",
+    "jsm/": "https://cdn.jsdelivr.net/npm/three@0.131/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module" src="./js/main.js"></script>
+
+<!-- <link href="https://cdn.jsdelivr.net/npm/cesium@1.113/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.113/Build/Cesium/Cesium.js"></script> -->
+
+</head>
+
+<body>
+
+<canvas id="globe-canvas"></canvas>
+<!-- <div id="cesiumContainer"></div> -->
+
+<!-- HEADER -->
+
+<div id="header">
+
+<div>
+<div class="logo">VOICE <span>ATLAS</span></div>
+<div class="tagline">A living archive of protests · 1848 — present</div>
+</div>
+
+<div class="header-right">
+<span class="pin-count"><span id="pin-total">0</span> locations</span>
+<button id="add-btn">+ Add Protest</button>
+</div>
+
+</div>
+
+<!-- TIMELINE RAIL -->
+
+<nav id="timeline-rail">
+
+<div class="rail-era active" data-era="1848">
+<div class="rail-dot"></div><span class="rail-label">1848</span>
+</div>
+
+<div class="rail-era" data-era="1913">
+<div class="rail-dot"></div><span class="rail-label">1913</span>
+</div>
+
+<div class="rail-era" data-era="1936">
+<div class="rail-dot"></div><span class="rail-label">1936</span>
+</div>
+
+<div class="rail-era" data-era="1963">
+<div class="rail-dot"></div><span class="rail-label">1963</span>
+</div>
+
+<div class="rail-era" data-era="1968">
+<div class="rail-dot"></div><span class="rail-label">1968</span>
+</div>
+
+<div class="rail-era" data-era="1989">
+<div class="rail-dot"></div><span class="rail-label">1989</span>
+</div>
+
+<div class="rail-era" data-era="2011">
+<div class="rail-dot"></div><span class="rail-label">2011</span>
+</div>
+
+<div class="rail-era" data-era="2020">
+<div class="rail-dot"></div><span class="rail-label">2020</span>
+</div>
+
+</nav>
+
+<!-- POSTER CARD -->
+
+<div id="poster-card">
+<div class="poster-close">✕</div>
+<img id="poster-img">
+<div class="poster-content">
+<div id="poster-title"></div>
+<div id="poster-meta"></div>
+<div id="poster-desc"></div>
+</div>
+</div>
+
+</body>
+</html>

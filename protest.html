@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOICES — Protest</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script type="module" src="js/protestPage.js"></script>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #0a0a0a;
+    --paper:     #f0ebe0;
+    --paper-dark:#e0d9c8;
+    --red:       #c0392b;
+    --accent:    var(--movement-color, #c0392b);
+    --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* ── Grain overlay ── */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0;
+    background-image: var(--grain-url);
+    background-repeat: repeat;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* ── Back bar ── */
+  #back-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px;
+    background: var(--ink);
+    border-bottom: 3px solid var(--accent);
+  }
+  #back-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--paper); text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: color 0.2s;
+  }
+  #back-link:hover { color: var(--accent); }
+  #back-link::before { content: "←"; font-size: 0.9rem; }
+
+  .bar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 0.2em;
+    color: var(--paper); opacity: 0.5;
+  }
+
+  /* ── Main layout ── */
+  main {
+    position: relative; z-index: 1;
+    padding-top: 60px;   /* clear fixed bar */
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── Hero band ── */
+  #hero {
+    background: var(--ink);
+    padding: 60px 48px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Diagonal accent stripe */
+  #hero::before {
+    content: "";
+    position: absolute;
+    top: 0; right: -60px;
+    width: 220px; height: 100%;
+    background: var(--accent);
+    transform: skewX(-8deg);
+    opacity: 0.12;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::after {
+    content: ""; flex: 1; height: 1px;
+    background: var(--accent); opacity: 0.4; max-width: 120px;
+  }
+
+  #protest-city {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    line-height: 0.9;
+    color: var(--paper);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  #protest-year {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    line-height: 0.9;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    display: block;
+    margin-top: -6px;
+  }
+
+  .movement-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 28px;
+    padding: 7px 16px;
+    background: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--paper);
+    font-weight: 700;
+  }
+  .movement-tag::before {
+    content: ""; display: block;
+    width: 8px; height: 8px;
+    background: var(--paper);
+    border-radius: 50%;
+  }
+
+  /* ── Content grid ── */
+  #content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: var(--paper-dark);
+  }
+
+  /* ── Photo panel ── */
+  #photo-panel {
+    position: relative;
+    min-height: 400px;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  #protest-photo {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0.85;
+    filter: grayscale(30%) contrast(1.1);
+  }
+  #photo-panel.no-photo {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .no-photo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem; letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.12);
+    text-transform: uppercase;
+  }
+  /* Diagonal overlay on photo */
+  #photo-panel::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, var(--accent) 100%);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  /* ── Text panel ── */
+  #text-panel {
+    padding: 48px 44px;
+    background: var(--paper);
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-left: 4px solid var(--accent);
+  }
+
+  .section-rule {
+    width: 40px; height: 3px;
+    background: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink); opacity: 0.4;
+    margin-bottom: 12px;
+  }
+
+  #protest-description {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; line-height: 1.8;
+    color: var(--ink);
+    flex: 1;
+  }
+
+  /* ── Source link ── */
+  #source-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+  }
+  #source-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.1em;
+    color: var(--accent);
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: gap 0.2s;
+  }
+  #source-link:hover { gap: 14px; }
+  #source-link::after { content: "→"; }
+  #source-section.hidden { display: none; }
+
+  /* ── Map panel ── */
+  #map-panel {
+    grid-column: 1 / -1;
+    position: relative;
+    height: 280px;
+    background: var(--ink);
+    border-top: 4px solid var(--accent);
+    overflow: hidden;
+  }
+  #mini-map {
+    width: 100%; height: 100%;
+  }
+  .map-label {
+    position: absolute; top: 16px; left: 20px; z-index: 10;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 4px 10px;
+    border-left: 3px solid var(--accent);
+  }
+
+  /* ── Footer stamp ── */
+  #footer-stamp {
+    background: var(--ink);
+    padding: 28px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .stamp-left {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; letter-spacing: 0.15em;
+    color: var(--paper); opacity: 0.3;
+  }
+  .stamp-right {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--paper); opacity: 0.25;
+  }
+
+  /* ── Staggered entrance animations ── */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  [data-reveal="1"] { animation-delay: 0.05s; }
+  [data-reveal="2"] { animation-delay: 0.15s; }
+  [data-reveal="3"] { animation-delay: 0.25s; }
+  [data-reveal="4"] { animation-delay: 0.38s; }
+  [data-reveal="5"] { animation-delay: 0.50s; }
+  [data-reveal="6"] { animation-delay: 0.62s; }
+
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    #hero { padding: 40px 24px 36px; }
+    #content-grid { grid-template-columns: 1fr; }
+    #photo-panel { min-height: 260px; }
+    #text-panel { padding: 32px 24px; border-left: none; border-top: 4px solid var(--accent); }
+    #map-panel { height: 220px; }
+    #footer-stamp { padding: 20px 24px; }
+    #back-bar { padding: 14px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Back bar -->
+<div id="back-bar">
+  <a id="back-link" href="index.html">Back to Atlas</a>
+  <div class="bar-logo">Voices Atlas</div>
+</div>
+
+<main>
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-eyebrow" id="hero-eyebrow" data-reveal="1">Protest Record</div>
+    <div data-reveal="2">
+      <div id="protest-city">—</div>
+      <span id="protest-year">—</span>
+    </div>
+    <div class="movement-tag" id="movement-tag" data-reveal="3">—</div>
+  </section>
+
+  <!-- Content grid -->
+  <div id="content-grid">
+
+    <!-- Photo -->
+    <div id="photo-panel" data-reveal="4">
+      <img id="protest-photo" src="" alt="Protest photo">
+      <div class="no-photo-text">No image on record</div>
+    </div>
+
+    <!-- Description + source -->
+    <div id="text-panel" data-reveal="5">
+      <div>
+        <div class="section-rule"></div>
+        <div class="section-label">Account</div>
+        <p id="protest-description">—</p>
+      </div>
+      <div id="source-section" class="hidden">
+        <div class="section-label">Read more</div>
+        <a id="source-link" href="#" target="_blank" rel="noopener">View source</a>
+      </div>
+    </div>
+
+    <!-- Mini map -->
+    <div id="map-panel" data-reveal="6">
+      <div class="map-label">Location</div>
+      <div id="mini-map"></div>
+    </div>
+
+  </div>
+
+  <!-- Footer stamp -->
+  <div id="footer-stamp">
+    <div class="stamp-left">Voices Atlas · 1848 — Present</div>
+    <div class="stamp-right">A living archive of protest</div>
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "protestglobe",
+  "version": "1.0.0",
+  "description": "A living, interactive 3D globe showcasing historical and contemporary protest movements from 1848 to the present. Users can explore iconic protest posters from global liberation movements and contribute their own.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "three": "^0.183.2"
+  }
+}
