@@ -49,8 +49,20 @@ function buildBorderLines(geojson) {
 }
 
 export function initGlobe() {
+  console.log('[globe.js] initGlobe() called')
+  
   const canvas = document.getElementById("globe-canvas")
+  console.log('[globe.js] Canvas found:', canvas)
+  
+  if (!canvas) {
+    console.error('[globe.js] ERROR: Canvas element not found!')
+    return null
+  }
+  
+  console.log('[globe.js] Creating THREE.Scene...')
   const scene = new THREE.Scene()
+  
+  console.log('[globe.js] Creating camera...')
   const camera = new THREE.PerspectiveCamera(
     75,
     window.innerWidth / window.innerHeight,
@@ -59,17 +71,22 @@ export function initGlobe() {
   )
   camera.position.z = 3
 
+  console.log('[globe.js] Creating WebGL renderer...')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+  console.log('[globe.js] Renderer created:', renderer)
   renderer.setSize(window.innerWidth, window.innerHeight)
   renderer.setPixelRatio(window.devicePixelRatio)
+  console.log('[globe.js] Renderer size set to:', window.innerWidth, 'x', window.innerHeight)
 
   /* lights */
+  console.log('[globe.js] Adding lights...')
   scene.add(new THREE.AmbientLight(0x404040, 1.5))
   const directional = new THREE.DirectionalLight(0xffffff, 1)
   directional.position.set(5, 3, 5)
   scene.add(directional)
 
   /* stars */
+  console.log('[globe.js] Creating stars...')
   const starGeo = new THREE.BufferGeometry()
   const starCount = 8000
   const positions = new Float32Array(starCount * 3)
@@ -82,11 +99,16 @@ export function initGlobe() {
     new THREE.PointsMaterial({ color: 0xffffff, size: 1 })
   )
   scene.add(stars)
+  console.log('[globe.js] Stars added')
 
   /* earth */
+  console.log('[globe.js] Loading earth texture...')
   const loader = new THREE.TextureLoader()
   const earthTex = loader.load(
-    "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg"
+    "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg",
+    (texture) => console.log('[globe.js] Earth texture loaded successfully'),
+    undefined,
+    (error) => console.error('[globe.js] Error loading earth texture:', error)
   )
 
   const earth = new THREE.Mesh(
@@ -94,8 +116,10 @@ export function initGlobe() {
     new THREE.MeshPhongMaterial({ map: earthTex })
   )
   scene.add(earth)
+  console.log('[globe.js] Earth mesh added')
 
   /* atmosphere */
+  console.log('[globe.js] Creating atmosphere...')
   const atmosphere = new THREE.Mesh(
     new THREE.SphereGeometry(1.03, 64, 64),
     new THREE.MeshPhongMaterial({
@@ -106,11 +130,13 @@ export function initGlobe() {
     })
   )
   scene.add(atmosphere)
+  console.log('[globe.js] Atmosphere added')
 
   /* ── COUNTRY BORDERS ── */
   // Low-res GeoJSON (~120 KB). Swap the URL for a higher-res file if desired:
   // 110m (low) → https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json  (TopoJSON – needs conversion)
   // We use the plain GeoJSON from naturalearth-mirror instead:
+  console.log('[globe.js] Fetching country borders...')
   const BORDERS_URL =
     "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
 
@@ -119,12 +145,16 @@ export function initGlobe() {
   fetch(BORDERS_URL)
     .then(r => r.json())
     .then(geojson => {
+      console.log('[globe.js] Country borders loaded, creating line segments...')
       borderLines = buildBorderLines(geojson)
       // Sync rotation with earth so they spin together
       borderLines.rotation.copy(earth.rotation)
       scene.add(borderLines)
+      console.log('[globe.js] Border lines added to scene')
     })
-    .catch(err => console.warn("Could not load country borders:", err))
+    .catch(err => {
+      console.warn("[globe.js] Could not load country borders:", err)
+    })
 
   /* ── ZOOM-BASED BORDER OPACITY ──
      Borders fade in below z = 2.5 (zoomed in) and fade out above z = 3.5 */
@@ -160,6 +190,7 @@ export function initGlobe() {
   })
 
   /* animation */
+  console.log('[globe.js] Starting animation loop...')
   function animate() {
     requestAnimationFrame(animate)
     earth.rotation.y += 0.0007
@@ -172,6 +203,7 @@ export function initGlobe() {
     renderer.render(scene, camera)
   }
   animate()
+  console.log('[globe.js] Animation loop started')
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight
@@ -179,35 +211,36 @@ export function initGlobe() {
     renderer.setSize(window.innerWidth, window.innerHeight)
   })
 
-  loadProtests(scene, earth)
-
-return { scene, camera, earth }
+  console.log('[globe.js] Returning globe object with scene, camera, earth')
+  return { scene, camera, earth }
 }
 
-import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBZyidiN9rxO_7ywQHAsRVqgCAA5tozEb0",
-  authDomain: "voice-atlas-db282.firebaseapp.com",
-  projectId: "voice-atlas-db282",
-  storageBucket: "voice-atlas-db282.firebasestorage.app",
-  messagingSenderId: "364443078675",
-  appId: "1:364443078675:web:529cda836cbc9df9f56fe6"
-}
-
-const app = initializeApp(firebaseConfig)
-const db  = getFirestore(app)
-
-async function loadProtests(scene, earth) {
+export async function loadProtests(scene, earth, db) {
+  console.log('[globe.js] loadProtests() called with db:', db)
   const snapshot = await getDocs(collection(db, "protests"))
+  console.log('[globe.js] Fetched', snapshot.docs.length, 'documents from protests collection')
 
-  snapshot.forEach(docSnap => {
+  let dotsAdded = 0
+  let dotsSkipped = 0
+
+  snapshot.forEach((docSnap, index) => {
     const d = docSnap.data()
+    console.log(`[globe.js] Processing protest ${index}:`, d)
+    console.log(`[globe.js] Protest keys:`, Object.keys(d))
+    console.log(`[globe.js] lat value:`, d.lat, 'type:', typeof d.lat)
+    console.log(`[globe.js] lon value:`, d.lon, 'type:', typeof d.lon)
 
     // Skip if no coordinates
-    if (d.lat == null || d.lon == null) return
+    if (d.lat == null || d.lon == null) {
+      console.log(`[globe.js] Skipping protest ${index} - missing coordinates (lat: ${d.lat}, lon: ${d.lon})`)
+      console.log(`[globe.js] Available fields in this protest:`, d)
+      dotsSkipped++
+      return
+    }
 
+    console.log(`[globe.js] Adding dot for protest ${index} at (${d.lat}, ${d.lon})`)
     const pos = latLonToVec3(d.lat, d.lon)
 
     // Glowing dot
@@ -218,5 +251,8 @@ async function loadProtests(scene, earth) {
     dot.position.copy(pos)
     dot.userData = d   // store protest data for click detection later
     earth.add(dot)     // attach to earth so it rotates with it
+    dotsAdded++
   })
+
+  console.log(`[globe.js] loadProtests completed: ${dotsAdded} dots added, ${dotsSkipped} skipped`)
 }

@@ -117,7 +117,11 @@ function colorForMovement(movement) {
 }
 
 export function loadPins(globe, protests) {
+  console.log('[pins.js] loadPins() called with', protests.length, 'protests')
+  console.log('[pins.js] Protests:', protests)
+  
   const { scene, camera } = globe
+  console.log('[pins.js] Scene:', scene, 'Camera:', camera)
 
   // ── CLICK DETECTION ───────────────────────────────────────────────────────
   const raycaster = new THREE.Raycaster()
