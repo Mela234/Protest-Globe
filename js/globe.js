@@ -227,21 +227,23 @@ export async function loadProtests(scene, earth, db) {
 
   snapshot.forEach((docSnap, index) => {
     const d = docSnap.data()
+    // Support both 'lon' and 'long' field names
+    const lon = d.lon ?? d.long
     console.log(`[globe.js] Processing protest ${index}:`, d)
     console.log(`[globe.js] Protest keys:`, Object.keys(d))
     console.log(`[globe.js] lat value:`, d.lat, 'type:', typeof d.lat)
-    console.log(`[globe.js] lon value:`, d.lon, 'type:', typeof d.lon)
+    console.log(`[globe.js] lon value:`, lon, 'type:', typeof lon)
 
     // Skip if no coordinates
-    if (d.lat == null || d.lon == null) {
-      console.log(`[globe.js] Skipping protest ${index} - missing coordinates (lat: ${d.lat}, lon: ${d.lon})`)
+    if (d.lat == null || lon == null) {
+      console.log(`[globe.js] Skipping protest ${index} - missing coordinates (lat: ${d.lat}, lon: ${lon})`)
       console.log(`[globe.js] Available fields in this protest:`, d)
       dotsSkipped++
       return
     }
 
-    console.log(`[globe.js] Adding dot for protest ${index} at (${d.lat}, ${d.lon})`)
-    const pos = latLonToVec3(d.lat, d.lon)
+    console.log(`[globe.js] Adding dot for protest ${index} at (${d.lat}, ${lon})`)
+    const pos = latLonToVec3(d.lat, lon)
 
     // Glowing dot
     const dot = new THREE.Mesh(

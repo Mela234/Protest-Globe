@@ -612,14 +612,30 @@ async function submitProtest() {
   status.textContent = "Submitting…"
 
   try {
-    // 1. Create the Firestore document first to get its ID
-    const docRef = await addDoc(collection(db, "submissions"), {
+    // 1. Upload photo FIRST if provided (to catch storage errors early)
+    let photoUrl = null
+    const photoFile = document.getElementById("apm-photo").files[0]
+    if (photoFile) {
+      try {
+        photoUrl = await uploadPhoto(null, photoFile) // null ID = temp upload
+        status.textContent = "Saving submission…"
+      } catch (uploadErr) {
+        console.error("Photo upload failed:", uploadErr)
+        status.className   = "apm-status visible error"
+        status.textContent = "Photo upload failed. Make sure file is under 8MB and is a valid image."
+        submitBtn.disabled = false
+        return
+      }
+    }
+
+    // 2. Create the Firestore document directly in /protests collection with the photo URL
+    const docRef = await addDoc(collection(db, "protests"), {
       city:        document.getElementById("apm-city").value.trim(),
       year:        parseInt(document.getElementById("apm-year").value),
       movement:    document.getElementById("apm-movement").value,
       description: document.getElementById("apm-desc").value.trim(),
       sourceUrl:   document.getElementById("apm-source").value.trim() || null,
-      photoUrl:    null,
+      photoUrl:    photoUrl,
       lat:         resolvedGeo?.lat ?? null,
       lon:         resolvedGeo?.lon ?? null,
       geoName:     resolvedGeo?.displayName ?? null,
@@ -627,25 +643,21 @@ async function submitProtest() {
       submittedAt: serverTimestamp(),
     })
 
-    // 2. Upload photo if provided, then update the doc with the URL
-    const photoFile = document.getElementById("apm-photo").files[0]
-    if (photoFile) {
-      const photoUrl = await uploadPhoto(docRef.id, photoFile)
-
-      // Update the just-created document with the photo URL
-      const { doc, updateDoc } = await import(
-        "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"
-      )
-      await updateDoc(doc(db, "submissions", docRef.id), { photoUrl })
-    }
+    console.log("Submission successful:", docRef.id)
 
     // 3. Show success
     showSuccess()
 
   } catch (err) {
     console.error("Submission failed:", err)
+    console.error("Error code:", err.code)
+    console.error("Error message:", err.message)
     status.className   = "apm-status visible error"
-    status.textContent = "Something went wrong. Please try again."
+    if (err.code === "permission-denied") {
+      status.textContent = "Permission denied. Check Firebase rules."
+    } else {
+      status.textContent = "Something went wrong. Check console for details."
+    }
     submitBtn.disabled = false
   }
 }
@@ -656,7 +668,13 @@ function uploadPhoto(docId, file) {
     const progressWrap = document.getElementById("apm-progress-wrap")
     const progressBar  = document.getElementById("apm-progress-bar")
 
-    const storageRef  = ref(storage, `submissions/${docId}/${file.name}`)
+    console.log("[uploadPhoto] Starting upload for file:", file.name, "size:", file.size, "type:", file.type)
+
+    // Use timestamp-based path for temp uploads, or doc ID if provided
+    const uploadPath = docId ? `submissions/${docId}/${file.name}` : `submissions/${Date.now()}_${file.name}`
+    console.log("[uploadPhoto] Upload path:", uploadPath)
+    
+    const storageRef  = ref(storage, uploadPath)
     const uploadTask  = uploadBytesResumable(storageRef, file)
 
     progressWrap.classList.add("visible")
@@ -665,12 +683,27 @@ function uploadPhoto(docId, file) {
       "state_changed",
       snapshot => {
         const pct = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+        console.log("[uploadPhoto] Progress:", pct.toFixed(1) + "%")
         progressBar.style.width = pct + "%"
       },
-      reject,
+      error => {
+        progressWrap.classList.remove("visible")
+        console.error("[uploadPhoto] ERROR CODE:", error.code)
+        console.error("[uploadPhoto] ERROR MESSAGE:", error.message)
+        console.error("[uploadPhoto] FULL ERROR:", error)
+        reject(error)
+      },
       async () => {
-        const url = await getDownloadURL(uploadTask.snapshot.ref)
-        resolve(url)
+        progressWrap.classList.remove("visible")
+        try {
+          console.log("[uploadPhoto] Upload complete, getting download URL...")
+          const url = await getDownloadURL(uploadTask.snapshot.ref)
+          console.log("[uploadPhoto] Download URL:", url)
+          resolve(url)
+        } catch (err) {
+          console.error("[uploadPhoto] Get download URL error:", err)
+          reject(err)
+        }
       }
     )
   })

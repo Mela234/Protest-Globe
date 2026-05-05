@@ -185,14 +185,16 @@ export function loadPins(globe, protests) {
 
   // Build a pin for every protest that has lat/lon
   for (const protest of protests) {
-    if (protest.lat == null || protest.lon == null) continue
+    // Support both 'lon' and 'long' field names
+    const lon = protest.lon ?? protest.long
+    if (protest.lat == null || lon == null) continue
 
-    const eraStart = getEraForYear(protest.year)
+    const eraStart = getEraForYear(Number(protest.year))
     const color    = colorForMovement(protest.movement)
     const pinGroup = buildPin(color)
 
     // Position: place at surface, then orient so Y-axis points away from globe center
-    const surfacePos = latLonToVec3(protest.lat, protest.lon, 1.0)
+    const surfacePos = latLonToVec3(protest.lat, lon, 1.0)
     pinGroup.position.copy(surfacePos)
 
     // Align pin's local Y axis to the outward normal (surfacePos is already the unit normal)
